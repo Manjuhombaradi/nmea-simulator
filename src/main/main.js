@@ -240,7 +240,6 @@ if (HEADLESS) {
         hardenSession(session.defaultSession); // Chromium runs here too: no spell-check dictionary download
         if (process.platform === "darwin" && app.dock) app.dock.hide();
         return runHeadless(cliArgs.filter((a) => a !== "--headless"), {
-            defaultDataDir: dataDir,
             write: (line) => process.stdout.write(line + "\n"),
             onExit: (code) => app.exit(code),
             allowUnknown: true // Electron / Chromium add switches of their own

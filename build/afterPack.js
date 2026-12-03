@@ -110,15 +110,15 @@ if command -v ldd >/dev/null 2>&1; then
     fi
 fi
 
-# the desktop app's data folder (Electron's userData); headless mode uses it too unless NMEA_DATA_DIR / --data-dir say otherwise
+# headless mode keeps no data of its own, so it needs no data folder
+if [ "$MODE" = headless ]; then
+    export ELECTRON_RUN_AS_NODE=1
+    exec "$BIN" "$HERE/${shDq(cliPath)}" "$@"
+fi
+
+# the desktop app's data folder (Electron's userData)
 if [ -z "$HOME" ]; then HOME="$(getent passwd "$(id -u)" 2>/dev/null | cut -d: -f6)"; fi
 APP_DATA_DIR="\${XDG_CONFIG_HOME:-$HOME/.config}/${shDq(productName)}"
-
-if [ "$MODE" = headless ]; then
-    DATA_DIR="\${NMEA_DATA_DIR:-$APP_DATA_DIR}"
-    export ELECTRON_RUN_AS_NODE=1
-    exec "$BIN" "$HERE/${shDq(cliPath)}" --data-dir "$DATA_DIR" "$@"
-fi
 
 # first line of a file; nothing when it cannot be read
 first_line() {

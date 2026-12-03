@@ -54,6 +54,7 @@ function parseArgs(argv, env, allowUnknown) {
         else if (a === "--print") o.print = true;
         else if (a === "--help" || a === "-h") o.help = true;
         else if (a === "--version" || a === "-v") o.version = true;
+        else if (a === "--headless" || a === "--no-sandbox") continue; // for the installed app's Linux launcher, which passes every argument on
         else if (!a.startsWith("-") && /\.(nmeasim|json)$/i.test(a)) o.project = a;
         else if (!allowUnknown) throw new Error(`Unknown option ${a} (see --help)`);
     }
