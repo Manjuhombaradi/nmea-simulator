@@ -148,9 +148,10 @@ const Dashboard = {
         if (st.state !== "running") return;
         let receivers = 0;
         for (const o of st.outputs || []) {
-            receivers += o.clients.length;
-            const detail = o.type === "udp" ? `${o.lines.toLocaleString()} sentences` : `${plural(o.clients.length, "receiver")} · ${o.lines.toLocaleString()} sentences`;
-            set(`out-${o.id}`, o.clients.length ? `${detail} · ${o.clients.slice(0, 3).join(", ")}${o.clients.length > 3 ? " …" : ""}` : detail);
+            const direct = o.type === "udp" || o.type === "serial"; // no receivers to count
+            if (!direct) receivers += o.clients.length;
+            const detail = direct ? `${o.lines.toLocaleString()} sentences${o.skipped ? ` · ${o.skipped.toLocaleString()} skipped (port too slow)` : ""}` : `${plural(o.clients.length, "receiver")} · ${o.lines.toLocaleString()} sentences`;
+            set(`out-${o.id}`, !direct && o.clients.length ? `${detail} · ${o.clients.slice(0, 3).join(", ")}${o.clients.length > 3 ? " …" : ""}` : detail);
         }
         set("lps", st.linesPerSecond);
         set("total", st.totalLines.toLocaleString());

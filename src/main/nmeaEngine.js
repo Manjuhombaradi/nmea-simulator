@@ -191,7 +191,7 @@ class NmeaEngine extends EventEmitter {
         const work = [];
         for (const [id, entry] of this.outputs) {
             const cfg = wanted.get(id);
-            const key = cfg ? JSON.stringify([cfg.type, cfg.port, cfg.listen, cfg.host]) : null;
+            const key = cfg ? JSON.stringify([cfg.type, cfg.port, cfg.listen, cfg.host, cfg.path, cfg.baudRate]) : null;
             if (key === entry.key) {
                 entry.output.config = cfg; // name or filter changed: no reconnect needed
                 continue;
@@ -206,7 +206,7 @@ class NmeaEngine extends EventEmitter {
             const output = createOutput(cfg);
             output.on("change", () => this.emitStatus());
             output.on("log", (level, message) => this.log(level, message));
-            this.outputs.set(id, { output, key: JSON.stringify([cfg.type, cfg.port, cfg.listen, cfg.host]) });
+            this.outputs.set(id, { output, key: JSON.stringify([cfg.type, cfg.port, cfg.listen, cfg.host, cfg.path, cfg.baudRate]) });
             starts.push(output.start());
         }
         await Promise.all(starts);
@@ -383,7 +383,8 @@ class NmeaEngine extends EventEmitter {
             for (const [kind, line] of sent) if (output.accepts(kind)) lines.push(`${line}\r\n`);
             if (!lines.length) continue;
             const data = lines.join("");
-            if (output.send(data, lines) === false) continue;
+            const r = output.send(data, lines);
+            if (r === false || r === null) continue; // false: not connected; null: the output counted for itself
             output.lines += lines.length;
             output.bytes += data.length;
         }
@@ -459,7 +460,7 @@ class NmeaEngine extends EventEmitter {
             outputs: [...this.outputs.values()].map((e) => e.output.status()),
             faults: p ? p.faults : null,
             // any output that other computers can reach or that sends onto the network
-            network: p ? p.outputs.some((o) => o.enabled && (o.type === "tcp-server" ? o.listen === "all" : !["127.0.0.1", "localhost", "::1"].includes(o.host))) : false
+            network: p ? p.outputs.some((o) => o.enabled && (o.type === "tcp-server" ? o.listen === "all" : o.type !== "serial" && !["127.0.0.1", "localhost", "::1"].includes(o.host))) : false
         };
     }
 
@@ -504,7 +505,7 @@ function projectWarnings(project) {
     for (const o of project.outputs || []) {
         if (!o.enabled) continue;
         if (o.type === "tcp-server" && o.listen === "all") out.push(`“${o.name}” accepts connections from every computer on the network (TCP port ${o.port}). NMEA 0183 has no login and no encryption: anyone who can reach the port reads the data.`);
-        if (o.type !== "tcp-server" && !["127.0.0.1", "localhost", "::1"].includes(o.host)) out.push(`“${o.name}” sends the data unencrypted to ${o.host}, ${o.type === "udp" ? "UDP" : "TCP"} port ${o.port}.`);
+        if ((o.type === "tcp-client" || o.type === "udp") && !["127.0.0.1", "localhost", "::1"].includes(o.host)) out.push(`“${o.name}” sends the data unencrypted to ${o.host}, ${o.type === "udp" ? "UDP" : "TCP"} port ${o.port}.`);
     }
     return out;
 }

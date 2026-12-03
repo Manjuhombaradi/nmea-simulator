@@ -21,7 +21,9 @@ Options (environment variable in brackets):
   --listen <where>      localhost (default: this computer only) | all (every interface)   [NMEA_LISTEN]
   --udp <host:port>     Also send every sentence as UDP datagrams, e.g. 192.168.1.255:${DEFAULT_PORT}  [NMEA_UDP]
   --connect <host:port> Also connect to a receiver that listens on a TCP port             [NMEA_CONNECT]
-  --no-tcp-server       Do not open the TCP server (use with --udp or --connect)          [NMEA_NO_TCP_SERVER=1]
+  --serial <port[:baud]> Also send to a serial port, e.g. COM3 or /dev/ttyUSB0:38400       [NMEA_SERIAL]
+                        (4800 baud unless given; needs "npm install" when run from source)
+  --no-tcp-server       Do not open the TCP server (use with --udp, --connect or --serial) [NMEA_NO_TCP_SERVER=1]
   --replay <file>       Play a recorded NMEA log instead of the simulated vessel          [NMEA_REPLAY]
   --speed <x>           Replay speed, 0.1 to 100 (default 1)                              [NMEA_SPEED]
   --no-loop             Stop sending at the end of the log instead of starting over
@@ -34,11 +36,11 @@ anyone on that network can read the data. See SECURITY.md.`;
 function parseArgs(argv, env, allowUnknown) {
     const o = {
         project: env.NMEA_PROJECT || null, template: env.NMEA_TEMPLATE || "demo", targets: env.NMEA_TARGETS || null,
-        port: env.NMEA_PORT || null, listen: env.NMEA_LISTEN || null, udp: env.NMEA_UDP || null, connect: env.NMEA_CONNECT || null,
+        port: env.NMEA_PORT || null, listen: env.NMEA_LISTEN || null, udp: env.NMEA_UDP || null, connect: env.NMEA_CONNECT || null, serial: env.NMEA_SERIAL || null,
         noTcpServer: env.NMEA_NO_TCP_SERVER === "1", replay: env.NMEA_REPLAY || null, speed: env.NMEA_SPEED || null,
         loop: true, print: env.NMEA_PRINT === "1", help: false, version: false
     };
-    const withValue = { "--project": "project", "--template": "template", "--targets": "targets", "--port": "port", "--listen": "listen", "--udp": "udp", "--connect": "connect", "--replay": "replay", "--speed": "speed" };
+    const withValue = { "--project": "project", "--template": "template", "--targets": "targets", "--port": "port", "--listen": "listen", "--udp": "udp", "--connect": "connect", "--serial": "serial", "--replay": "replay", "--speed": "speed" };
     for (let i = 0; i < argv.length; i++) {
         let a = argv[i];
         let inline = null;
@@ -91,6 +93,13 @@ function buildProject(o, env) {
     }
     if (o.udp) project.outputs.push(normalizeOutput({ type: "udp", name: "UDP", ...hostPort(o.udp, "--udp") }));
     if (o.connect) project.outputs.push(normalizeOutput({ type: "tcp-client", name: "TCP client", ...hostPort(o.connect, "--connect") }));
+    if (o.serial) {
+        const m = /^(.*?)(?::(\d+))?$/.exec(String(o.serial).trim());
+        const out = normalizeOutput({ type: "serial", name: "Serial port", path: m[1], baudRate: m[2] ? Number(m[2]) : 4800 });
+        if (!out.path) throw new Error(`--serial needs a port such as COM3 or /dev/ttyUSB0 (got "${m[1]}")`);
+        if (m[2] && out.baudRate !== Number(m[2])) throw new Error(`--serial: ${m[2]} baud is not supported (4800, 9600, 19200, 38400, 57600, 115200)`);
+        project.outputs.push(out);
+    }
     if (o.replay) {
         const speed = o.speed === null ? 1 : Number(o.speed);
         if (!(speed >= 0.1 && speed <= 100)) throw new Error("--speed needs a number from 0.1 to 100");

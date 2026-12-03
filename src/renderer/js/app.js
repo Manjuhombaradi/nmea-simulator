@@ -104,7 +104,7 @@ const App = {
         if (choice === "local") {
             for (const o of r.project.outputs) {
                 o.listen = "localhost";
-                if (o.type !== "tcp-server") o.host = "127.0.0.1";
+                if (o.type === "tcp-client" || o.type === "udp") o.host = "127.0.0.1";
             }
             return true;
         }
@@ -224,7 +224,7 @@ const App = {
         const labels = { stopped: "Stopped", starting: "Starting…", running: "Running", stopping: "Stopping…" };
         let text = labels[st] || st;
         if (st === "running") {
-            const receivers = (this.status.outputs || []).reduce((n, o) => n + (o.clients || []).length, 0);
+            const receivers = (this.status.outputs || []).reduce((n, o) => n + (o.type === "serial" ? 0 : (o.clients || []).length), 0);
             text += ` · ${this.status.linesPerSecond || 0} sentences/s · ${plural(receivers, "receiver")}`;
         }
         document.getElementById("server-pill-text").textContent = text;

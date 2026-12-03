@@ -172,7 +172,7 @@ test("project files are limited and cleaned on load", () => {
         sentences: [{ id: "GGA", enabled: true, interval: 1 }, { id: "NOPE", enabled: true }],
         custom: new Array(500).fill({ template: "$P" + "A".repeat(5000) }),
         ais: { enabled: true, targets: [{ mmsi: 1e15, name: "lower\u0000case", lat: 500, sog: -3 }] },
-        outputs: [{ type: "serial", port: 999999, host: "a b;rm -rf", listen: "everything", filter: ["GGA", "BOGUS"] }],
+        outputs: [{ type: "floppy", port: 999999, host: "a b;rm -rf", listen: "everything", filter: ["GGA", "BOGUS"] }],
         faults: { badChecksum: 500, drop: -1 }, replay: { speed: 1e9 }
     });
     assert.equal(p.name.length, 80);

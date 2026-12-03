@@ -71,7 +71,7 @@ const { NmeaEngine, projectWarnings } = require("./nmeaEngine");
 const { SENTENCES, TEMPLATE_NAMES } = require("./nmea/sentences");
 const { SIGNALS, SIGNAL_TYPES, MOTION_MODES, MAX_WAYPOINTS } = require("./nmea/vessel");
 const { NAV_STATUS, SHIP_TYPES } = require("./nmea/ais");
-const { OUTPUT_TYPES, DEFAULT_PORT } = require("./nmea/outputs");
+const { OUTPUT_TYPES, BAUD_RATES, DEFAULT_PORT, listSerialPorts } = require("./nmea/outputs");
 const { fromTemplate, readProjectFile, normalizeProject, isProjectFile, PROJECT_EXTENSIONS, MAX_CUSTOM, MAX_TARGETS, MAX_OUTPUTS, MIN_INTERVAL, MAX_INTERVAL } = require("./project");
 const { networkInfo, checkPort, findFreePort, portProblemMessage } = require("./network");
 const { runHeadless } = require("./headless");
@@ -456,6 +456,7 @@ function startDesktop() {
                 signalTypes: SIGNAL_TYPES,
                 motionModes: MOTION_MODES,
                 outputTypes: OUTPUT_TYPES,
+                baudRates: BAUD_RATES,
                 navStatus: NAV_STATUS,
                 shipTypes: SHIP_TYPES,
                 defaultPort: DEFAULT_PORT,
@@ -470,6 +471,8 @@ function startDesktop() {
             return publicSettings(writeSettings(rest));
         },
         networkInfo: () => networkInfo(),
+        // serial ports of this computer -> [{ path, label }]
+        listSerialPorts: () => listSerialPorts(),
         // `exclude`: ports the suggestion must skip (the project's other outputs)
         async checkPort(port, exclude = []) {
             const r = await checkPort(port);

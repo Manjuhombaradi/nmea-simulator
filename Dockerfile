@@ -11,7 +11,8 @@
 # Tag: node:22-alpine (digest of 2026-12-01, Node.js 22.23.5). Dependabot proposes new digests weekly; rebuild the
 # image when Node.js publishes a security release.
 #
-# The simulator has no npm dependencies at run time, so nothing is installed from the npm registry.
+# Nothing is installed from the npm registry: the network outputs need no npm packages. The serial port library
+# is not part of the image (a container has no serial ports unless a device is passed in).
 FROM node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a
 LABEL org.opencontainers.image.authors="Manjunagouda Hombaradi <manjuhombaradi@gmail.com>"
 

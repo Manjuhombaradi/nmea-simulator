@@ -1,6 +1,6 @@
 # Security notes for NMEA Simulator
 
-This document is for people who evaluate or deploy NMEA Simulator. It describes version **0.1.0**.
+This document is for people who evaluate or deploy NMEA Simulator. It describes version **0.2.0**.
 
 ## Short version
 
@@ -10,7 +10,8 @@ This document is for people who evaluate or deploy NMEA Simulator. It describes 
   this computer only (`127.0.0.1` and `::1`), and a UDP broadcast output that is switched off.
 - **The simulator only sends.** Whatever a connected receiver sends back is discarded; it is never parsed or acted on.
 - **The app never goes online by itself.** No update check, no telemetry, no downloads.
-- **No run-time dependencies.** The shipped application code uses only Node.js and Electron built-ins.
+- **One run-time dependency.** The application code uses Node.js and Electron built-ins, plus the serial port
+  library (`@serialport/stream`, `@serialport/bindings-cpp`) for serial outputs.
 
 ## Network exposure
 
@@ -19,6 +20,7 @@ This document is for people who evaluate or deploy NMEA Simulator. It describes 
 | TCP server | port 10110, this computer only | *Outputs → Edit → Any computer on the network*, or `--listen all` |
 | TCP client | not present | adding one; it connects out to the address you enter |
 | UDP | broadcast output present but off | switching it on; datagrams go to the address you enter |
+| Serial port | not present | adding one; the data goes to the device wired to that port |
 
 - Every output that leaves the computer is marked "network" in **Outputs**, listed on the **Dashboard**, and
   printed at start in headless mode.
@@ -30,6 +32,16 @@ This document is for people who evaluate or deploy NMEA Simulator. It describes 
 
 The data itself is simulated. Treat a **replayed log** differently: it contains the real positions of the trip
 that was recorded.
+
+## Serial ports
+
+- A serial output opens only names that are serial devices: `COM<n>` on Windows, and `/dev/tty…`, `/dev/cu.…`,
+  `/dev/serial/…`, `/dev/pts/…`, `/dev/rfcomm…` elsewhere. A project file cannot make the simulator open
+  another file or device.
+- The port is opened for sending. Whatever arrives on it is discarded.
+- The serial library is native code and is loaded only when a serial output starts. It is installed with npm
+  install scripts switched off: the prebuilt binaries inside the npm package are used, nothing is compiled or
+  downloaded at install time. The Docker image does not contain it.
 
 ## Project files
 
@@ -62,7 +74,8 @@ The window and build setup are the same as in OPC UA Simulator:
 | Component | Version | Notes |
 |---|---|---|
 | Electron (desktop installers only) | 45.x | Chromium and Node.js as bundled by Electron. |
-| npm packages in the application | none | Electron and electron-builder are development tools and are not part of the application code. |
+| `@serialport/stream` 13.0.0, `@serialport/bindings-cpp` 13.0.1 | pinned exactly | Serial ports (MIT). Seven small packages come with them. Prebuilt binaries for Windows, macOS and Linux from the npm package; registry signatures are checked in the release build. |
+| Other npm packages in the application | none | Electron and electron-builder are development tools and are not part of the application code. |
 | Docker base image | `node:22-alpine`, pinned by digest | The build installs the Alpine security updates published since that digest; npm, npx, yarn and corepack are removed. |
 
 ## Unsigned builds

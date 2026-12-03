@@ -2,7 +2,7 @@
   "name": "nmea-simulator",
   "productName": "NMEA Simulator",
   "desktopName": "nmea-simulator.desktop",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Desktop NMEA 0183 simulator: GPS, instrument and AIS sentences over TCP and UDP for testing chart plotters and marine software",
   "main": "src/main/main.js",
   "engines": {
@@ -171,7 +171,8 @@
       ],
       "appArmorProfile": "build/linux/apparmor-profile.tpl"
     },
-    "copyright": "Copyright © 2026 Manjunagouda Hombaradi"
+    "copyright": "Copyright © 2026 Manjunagouda Hombaradi",
+    "npmRebuild": false
   },
   "license": "MIT",
   "devDependencies": {
@@ -189,5 +190,9 @@
   },
   "bugs": {
     "url": "https://github.com/Manjuhombaradi/nmea-simulator/issues"
+  },
+  "dependencies": {
+    "@serialport/bindings-cpp": "13.0.1",
+    "@serialport/stream": "13.0.0"
   }
 }
