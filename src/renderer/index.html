@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <!-- frame-ancestors cannot be set in a <meta> CSP (Chromium ignores it with a console error); nothing can frame this window anyway -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+    <title>NMEA Simulator</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+    <aside id="sidebar">
+        <div class="brand">
+            <div class="brand-logo">NM</div>
+            <div>
+                <div class="brand-title">NMEA Simulator</div>
+                <div class="brand-sub" id="project-name">Demo Vessel</div>
+            </div>
+        </div>
+        <nav id="nav"></nav>
+        <div class="sidebar-footer">
+            <button class="btn ghost small" id="theme-toggle" title="Toggle theme">◐ Theme</button>
+            <span class="muted small" id="app-version"></span>
+        </div>
+    </aside>
+    <main id="main">
+        <header id="topbar">
+            <div class="topbar-left">
+                <h1 id="view-title">Dashboard</h1>
+                <span id="dirty-flag" class="badge warn hidden" title="Project has unsaved changes">unsaved</span>
+            </div>
+            <div class="topbar-right">
+                <div id="server-pill" class="pill stopped"><span class="dot"></span><span id="server-pill-text">Stopped</span></div>
+                <button class="btn primary" id="btn-start" title="Start sending NMEA sentences (Ctrl/Cmd+R)">▶ Start</button>
+                <button class="btn danger hidden" id="btn-stop" title="Stop sending">■ Stop</button>
+                <span class="topbar-sep"></span>
+                <button class="btn" id="btn-new" title="New project from a template (Ctrl/Cmd+N)">New</button>
+                <button class="btn" id="btn-open" title="Open a project file (Ctrl/Cmd+O)">Open…</button>
+                <button class="btn" id="btn-save" title="Save project (Ctrl/Cmd+S)">Save</button>
+            </div>
+        </header>
+        <section id="view"></section>
+    </main>
+</div>
+<div id="toasts"></div>
+<div id="modal-root"></div>
+
+<script src="js/util.js"></script>
+<script src="js/views/dashboard.js"></script>
+<script src="js/views/vessel.js"></script>
+<script src="js/views/sentences.js"></script>
+<script src="js/views/ais.js"></script>
+<script src="js/views/outputs.js"></script>
+<script src="js/views/faults.js"></script>
+<script src="js/views/replay.js"></script>
+<script src="js/views/monitor.js"></script>
+<script src="js/views/logs.js"></script>
+<script src="js/views/help.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

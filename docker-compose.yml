@@ -1,0 +1,34 @@
+# Headless simulator: `docker compose up -d`, then connect receivers to TCP port 10110 of this host.
+# Another port: `NMEA_PORT=10111 docker compose up -d`. Another template: `NMEA_TEMPLATE=ais docker compose up -d`.
+# NMEA 0183 has no login and no encryption: anyone who can reach the published port reads the data.
+# To keep it on the Docker host, publish it as "127.0.0.1:${NMEA_PORT:-10110}:${NMEA_PORT:-10110}" below.
+services:
+  nmea-simulator:
+    build: .
+    image: nmea-simulator
+    ports:
+      - "${NMEA_PORT:-10110}:${NMEA_PORT:-10110}"
+    # the simulator needs no Linux capabilities, never gains privileges and writes only its liveness file
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp
+    environment:
+      NMEA_PORT: ${NMEA_PORT:-10110}
+      NMEA_TEMPLATE: ${NMEA_TEMPLATE:-demo}
+      # NMEA_PROJECT: /projects/myvessel.nmeasim   # project saved from the desktop app
+      # NMEA_UDP: 192.168.1.255:10110              # also send as UDP datagrams (broadcast needs network_mode: host)
+      # NMEA_REPLAY: /projects/trip.nmea           # play a recorded log instead of the simulated vessel
+      # NMEA_PRINT: "1"                            # also print every sentence to the container log
+    volumes:
+      - ./projects:/projects:ro
+    restart: unless-stopped
+    # keep Docker's own copy of the console log bounded (default json-file logs grow forever)
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
